@@ -1,0 +1,16 @@
+name: CI                               # The name shown in the Actions tab
+
+on:                                    # WHEN to run
+  pull_request:                        #   on every pull request
+  push:                                #   and on pushes...
+    branches: [master]                 #   ...to this branch only
+
+jobs:                                  # WHAT to run
+  check:                               # One job, named "check" (you'll pick this name in branch protection)
+    runs-on: ubuntu-latest             # A fresh Linux machine
+    steps:                             # The list of steps, in order
+      - uses: actions/checkout@v4      # Ready-made action: copy your repository onto the machine
+      - uses: astral-sh/setup-uv@v6    # Ready-made action: install uv
+      - run: uv sync --locked          # Install the exact packages in uv.lock; fail if the lock file is out of date
+      - run: uv run ruff format .      # (planted mistake: see Question 3)
+      - run: uv run pytest             # Run your tests; any failing test turns the run red
